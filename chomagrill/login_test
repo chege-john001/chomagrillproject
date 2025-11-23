@@ -1,0 +1,25 @@
+<?php
+include 'db_connect.php';
+
+$username = 'ben';   // Test username
+$password = '9876';  // Test password
+
+$stmt = $conn->prepare("SELECT Password FROM user WHERE Username = ?");
+$stmt->bind_param("s", $username);
+$stmt->execute();
+$result = $stmt->get_result();
+
+if ($result && $result->num_rows > 0) {
+    $row = $result->fetch_assoc();
+    if (password_verify($password, $row['Password'])) {
+        echo "✅ Login successful for $username!";
+    } else {
+        echo "❌ Password mismatch for $username.";
+    }
+} else {
+    echo "❌ Username $username not found.";
+}
+
+$stmt->close();
+$conn->close();
+?>
